@@ -1,0 +1,23 @@
+[Unit]
+Description=OmniVoice Studio (ROCm)
+
+[Container]
+Image=docker.io/palashdeb/omnivoice-studio:rocm
+ContainerName=omnivoice
+# ROCm kernel launches fail under the default SELinux container label
+SecurityLabelDisable=true
+AddDevice=/dev/kfd
+AddDevice=/dev/dri
+# Use only the RX 6700M (gfx1031 -> override to gfx1030); hide the Vega iGPU
+Environment=HIP_VISIBLE_DEVICES=0
+Environment=HSA_OVERRIDE_GFX_VERSION=10.3.0
+Environment=OMNIVOICE_DATA_DIR=/app/omnivoice_data
+EnvironmentFile=%h/.config/omnivoice.env
+PublishPort=3900:3900
+Volume=omnivoice-data:/app/omnivoice_data
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300
+
+# No [Install] section: start manually with `systemctl --user start omnivoice`
