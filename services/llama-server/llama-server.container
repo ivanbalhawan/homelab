@@ -6,9 +6,12 @@ Image=ghcr.io/ggml-org/llama.cpp:full-vulkan
 ContainerName=llama-server
 SecurityLabelDisable=true
 AddDevice=/dev/dri
+Network=llm.network
+# Static IP: Open WebUI caches DNS, so a restart that changed the IP would break it
+IP=10.89.0.250
 PublishPort=8080:8080
 Volume=%h/models:/models:ro
-Exec=--server -ngl 99 -c 65536 -fa on -ctk q8_0 -ctv q8_0 -np 1 --host 0.0.0.0 --port 8080 --models-dir /models
+Exec=--server --jinja --models-max 1 --sleep-idle-seconds 600 -ngl 99 -c 65536 -fa on -ctk q8_0 -ctv q8_0 -np 1 --host 0.0.0.0 --port 8080 --models-dir /models
 
 [Service]
 Restart=on-failure

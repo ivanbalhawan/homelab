@@ -25,6 +25,13 @@ Check what quadlet generates with `/usr/libexec/podman/quadlet -dryrun -user`.
 Env files live outside the repo (e.g. `~/.config/omnivoice.env`) and `*.env` is gitignored.
 Copy the matching `services/<name>/*.env.example` on a new machine.
 
+## LLM stack
+
+`llm-net` defines the `llm` podman network. `llama-server`, `searxng` and `open-webui` join it and
+reach each other by container name. Open WebUI (`:3000`) talks to llama-server and uses SearXNG
+(`127.0.0.1:8888`) for its `search_web` tool. In Open WebUI, set a model's Function Calling to
+*Native* so the model calls the search tool itself. `searxng` and `open-webui` need their env files.
+
 ## Per-host differences
 
 Prefer specifiers (`%h`) so one file works everywhere. Failing that, use a quadlet

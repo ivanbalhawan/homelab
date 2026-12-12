@@ -1,0 +1,6 @@
+[Network]
+# Shared bridge so llama-server, searxng and open-webui resolve each other by name
+NetworkName=llm
+# Fixed subnet so the static IPs below are valid on every host
+Subnet=10.89.0.0/24
+Gateway=10.89.0.1

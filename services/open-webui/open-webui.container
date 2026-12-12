@@ -1,0 +1,27 @@
+[Unit]
+Description=Open WebUI (chat frontend for llama-server, web search via SearXNG)
+Wants=llama-server.service searxng.service
+After=llama-server.service searxng.service
+
+[Container]
+Image=ghcr.io/open-webui/open-webui:main
+ContainerName=open-webui
+Network=llm.network
+PublishPort=3000:8080
+Volume=open-webui-data:/app/backend/data
+EnvironmentFile=%h/.config/open-webui.env
+# These seed Open WebUI's persistent config on first start only; afterwards the Admin UI owns them.
+Environment=ENABLE_OLLAMA_API=false
+Environment=OPENAI_API_BASE_URL=http://llama-server:8080/v1
+Environment=OPENAI_API_KEY=none
+Environment=ENABLE_WEB_SEARCH=true
+Environment=WEB_SEARCH_ENGINE=searxng
+Environment=SEARXNG_QUERY_URL=http://searxng:8080/search?q=<query>
+
+[Service]
+Restart=on-failure
+# First start downloads embedding models
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

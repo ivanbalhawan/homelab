@@ -1,0 +1,13 @@
+# Only overrides; everything else comes from SearXNG's defaults.
+# server.secret_key is supplied via SEARXNG_SECRET in ~/.config/searxng.env
+use_default_settings: true
+
+server:
+  limiter: false
+  image_proxy: false
+
+search:
+  # Open WebUI queries with format=json
+  formats:
+    - html
+    - json

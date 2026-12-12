@@ -1,0 +1,24 @@
+[Unit]
+Description=SearXNG metasearch (web search backend for Open WebUI)
+
+[Container]
+Image=docker.io/searxng/searxng:latest
+ContainerName=searxng
+Network=llm.network
+# Static IP for the same reason as llama-server
+IP=10.89.0.251
+# Localhost only; other containers reach it as http://searxng:8080 on the llm network
+PublishPort=127.0.0.1:8888:8080
+EnvironmentFile=%h/.config/searxng.env
+# install.sh symlinks searxng-settings.yml from this repo into the quadlet dir.
+# No :Z here: it would relabel the symlink, not the repo file. ExecStartPre gives the
+# real file the shared container label instead (chcon follows symlinks).
+Volume=%h/.config/containers/systemd/searxng-settings.yml:/etc/searxng/settings.yml:ro
+
+[Service]
+ExecStartPre=/usr/bin/chcon -t container_file_t %h/.config/containers/systemd/searxng-settings.yml
+Restart=on-failure
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
