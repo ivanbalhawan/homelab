@@ -3,3 +3,6 @@ omnivoice
 llm-net
 searxng
 open-webui
+
+# rootful (system/<name>, installed with sudo)
+system:wolf

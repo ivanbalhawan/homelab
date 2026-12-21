@@ -4,8 +4,10 @@ Podman quadlets for all my machines. Each service is defined once and each host 
 
 ```
 services/<name>/   quadlet files (.container, .volume, .network, ...) + *.example env templates
-hosts/<hostname>   one service name per line (# comments allowed)
-install.sh         symlinks this host's services into ~/.config/containers/systemd + daemon-reload
+system/<name>/     rootful quadlets + optional setup.sh for host prerequisites
+hosts/<hostname>   one service name per line, `system:<name>` for rootful (# comments allowed)
+install.sh         symlinks this host's services into ~/.config/containers/systemd + daemon-reload,
+                   copies system services into /etc/containers/systemd with sudo
 ```
 
 ## Usage
@@ -17,7 +19,8 @@ install.sh         symlinks this host's services into ~/.config/containers/syste
 systemctl --user restart <service>   # install.sh never starts/restarts anything
 ```
 
-Removing a service from a host file and re-running `install.sh` removes its links.
+Removing a service from a host file and re-running `install.sh` removes its links (or, for
+`system:` services, the copies it made).
 Check what quadlet generates with `/usr/libexec/podman/quadlet -dryrun -user`.
 
 ## Secrets
@@ -36,3 +39,21 @@ reach each other by container name. Open WebUI (`:3000`) talks to llama-server a
 
 Prefer specifiers (`%h`) so one file works everywhere. Failing that, use a quadlet
 drop-in (`<unit>.container.d/override.conf`) rather than forking the service.
+
+## Rootful services
+
+Some services need root (devices, udev, the system podman socket). They live in `system/<name>/`
+and are listed as `system:<name>`. `install.sh` copies their quadlet files (not symlinks, so root
+never runs a unit from a user-writable file) into `/etc/containers/systemd`, tracks them in
+`/etc/containers/systemd/.homelab-managed`, and runs `system/<name>/setup.sh` as root. setup.sh
+must be idempotent; its host changes (udev rules, firewall ports) are not undone on removal.
+Manage these with `sudo systemctl ...`, not `--user`.
+
+## Wolf
+
+Moonlight game-streaming server ([Games On Whales](https://games-on-whales.github.io/wolf/stable/user/quickstart.html)).
+`setup.sh` installs the `85-wolf.rules` udev rule, creates `/etc/wolf`, enables `podman.socket` and
+opens the Moonlight ports in firewalld's default zone. `WOLF_RENDER_NODE` points at the RX 6700 on
+msi-delta-15; check `ls -l /sys/class/drm/renderD*/device` on other hosts.
+Pair: add the host by IP in Moonlight, then open the PIN link from `sudo journalctl -u wolf -f`
+(replace `localhost` with the host IP).
