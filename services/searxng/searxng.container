@@ -17,7 +17,7 @@ Volume=%h/.config/containers/systemd/searxng-settings.yml:/etc/searxng/settings.
 
 [Service]
 ExecStartPre=/usr/bin/chcon -t container_file_t %h/.config/containers/systemd/searxng-settings.yml
-Restart=on-failure
+Restart=always
 TimeoutStartSec=300
 
 [Install]

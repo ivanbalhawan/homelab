@@ -14,7 +14,7 @@ Volume=%h/models:/models:ro
 Exec=--server --jinja --models-max 1 --sleep-idle-seconds 600 -ngl 99 -c 65536 -fa on -ctk q8_0 -ctv q8_0 -np 1 --host 0.0.0.0 --port 8080 --models-dir /models
 
 [Service]
-Restart=on-failure
+Restart=always
 TimeoutStartSec=300
 
 [Install]
