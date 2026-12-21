@@ -57,3 +57,14 @@ opens the Moonlight ports in firewalld's default zone. `WOLF_RENDER_NODE` points
 msi-delta-15; check `ls -l /sys/class/drm/renderD*/device` on other hosts.
 Pair: add the host by IP in Moonlight, then open the PIN link from `sudo journalctl -u wolf -f`
 (replace `localhost` with the host IP).
+
+## MSI Cooler Boost
+
+msi-delta-15 only. The in-tree `msi_ec` rejects its EC firmware (`15CKEMS1.108`), so `setup.sh`
+adds the [msi-ec](https://github.com/MControlSuite/msi-ec) COPR and layers `akmod-msi-ec`
+(rpm-ostree builds it into the deployment; needs `kernel-devel` for that kernel, **reboot** after
+the first run). It then installs `msi-coolerboost.service` (a plain systemd unit, not a quadlet),
+its script into `/usr/local/bin` and `/etc/msi-coolerboost.conf`, and enables the service.
+The service turns Cooler Boost on when the hotter of the EC's CPU/GPU temps hits `ON_TEMP` (85 °C)
+and off at `OFF_TEMP` (70 °C). Edit the conf here, not in `/etc`, then re-run `install.sh`.
+Removal is manual: disable the service, delete those files, `rpm-ostree uninstall akmod-msi-ec`.

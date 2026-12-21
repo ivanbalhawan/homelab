@@ -1,0 +1,13 @@
+[Unit]
+Description=Automatic MSI Cooler Boost based on temperature
+After=systemd-modules-load.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/sbin/modprobe msi_ec
+ExecStart=/usr/local/bin/msi-coolerboost-auto
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

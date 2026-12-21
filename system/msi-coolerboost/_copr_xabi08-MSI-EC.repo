@@ -1,0 +1,10 @@
+[copr:copr.fedorainfracloud.org:xabi08:MSI-EC]
+name=Copr repo for MSI-EC owned by xabi08
+baseurl=https://download.copr.fedorainfracloud.org/results/xabi08/MSI-EC/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/xabi08/MSI-EC/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1
